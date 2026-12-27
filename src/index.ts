@@ -10,6 +10,7 @@ import { isEmailProcessed, markEmailProcessed } from './db.js';
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+const CRON_SECRET = process.env.CRON_SECRET;
 
 let isRunning = false;
 
@@ -152,6 +153,12 @@ export async function runAgent() {
 const PORT = process.env.PORT || 3000;
 http.createServer(async (req, res) => {
   if (req.url === '/run' || req.url === '/cron-run') {
+    if (!CRON_SECRET || req.headers['x-cron-secret'] !== CRON_SECRET) {
+      res.writeHead(401, { 'Content-Type': 'text/plain' });
+      res.end('Unauthorized.\n');
+      return;
+    }
+
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end('Triage job triggered successfully.\n');
     runAgent();

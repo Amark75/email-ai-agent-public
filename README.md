@@ -101,6 +101,7 @@ cp .env.example .env
 | `DATABASE_URL` | MySQL/TiDB connection URL, including username, password, host, port, and database |
 | `TELEGRAM_BOT_TOKEN` | Telegram bot token |
 | `TELEGRAM_CHAT_ID` | Destination Telegram chat ID |
+| `CRON_SECRET` | Secret header value required to trigger `/run` or `/cron-run` |
 | `PORT` | HTTP health-check port; defaults to `3000` |
 
 Never commit `.env` or any real credential.
@@ -167,7 +168,13 @@ The process binds to `PORT`, so Render can provide that value automatically.
 
 The application contains an internal cron schedule for 8:00 AM IST. For an external keepalive or trigger, configure cron-job.org to request the deployed `/run` endpoint at the desired interval.
 
-The `/run` and `/cron-run` routes trigger the same triage pipeline. They are intended for scheduled service calls and should be protected or restricted when deployed publicly.
+The `/run` and `/cron-run` routes trigger the same triage pipeline. Send `x-cron-secret` with the value of `CRON_SECRET` when invoking either route:
+
+```bash
+curl -H "x-cron-secret: YOUR_CRON_SECRET" https://YOUR_SERVICE_URL/run
+```
+
+The routes return `401 Unauthorized` when the secret is missing or incorrect.
 
 ## Security notes
 
@@ -177,6 +184,7 @@ The `/run` and `/cron-run` routes trigger the same triage pipeline. They are int
 - Use a dedicated Gmail account or a restricted App Password for production.
 - Rotate credentials immediately if they were ever committed to an older repository or shared publicly.
 - Restrict database access to the minimum required network and account permissions.
+- Protect externally triggered runs with `CRON_SECRET` and rotate it if it is exposed.
 
 ## Limitations
 
