@@ -1,0 +1,11 @@
+# Dependency folders
+node_modules/
+dist/
+
+# Secret config and credentials (NEVER commit these)
+.env
+credentials.json
+token.json
+
+# Local system files
+.DS_Store
