@@ -3,9 +3,11 @@ node_modules/
 dist/
 
 # Secret config and credentials (NEVER commit these)
-.env
+.env*
+!.env.example
 credentials.json
 token.json
+*.pdf
 
 # Local system files
 .DS_Store

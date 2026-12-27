@@ -10,12 +10,15 @@ function requireEnvironmentVariable(name: string): string {
   return value;
 }
 
+const databaseUrl = new URL(requireEnvironmentVariable('DATABASE_URL'));
+const databaseName = databaseUrl.pathname.slice(1);
+
 export const pool = mysql.createPool({
-  host: requireEnvironmentVariable('DB_HOST'),
-  user: requireEnvironmentVariable('DB_USER'),
-  password: requireEnvironmentVariable('DB_PASSWORD'),
-  database: requireEnvironmentVariable('DB_NAME'),
-  port: Number(process.env.DB_PORT || 4000),
+  host: databaseUrl.hostname,
+  user: decodeURIComponent(databaseUrl.username),
+  password: decodeURIComponent(databaseUrl.password),
+  database: decodeURIComponent(databaseName),
+  port: Number(databaseUrl.port || 4000),
   ssl: {
     rejectUnauthorized: true,
   },

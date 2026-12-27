@@ -97,12 +97,8 @@ cp .env.example .env
 |---|---|
 | `GMAIL_USER` | Gmail address used for IMAP login |
 | `GMAIL_APP_PASSWORD` | Gmail App Password without spaces |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | Google Gemini API key |
-| `DB_HOST` | Database hostname |
-| `DB_PORT` | Database port; defaults to `4000` |
-| `DB_USER` | Database username |
-| `DB_PASSWORD` | Database password |
-| `DB_NAME` | Database name |
+| `GEMINI_API_KEY` | Google Gemini API key |
+| `DATABASE_URL` | MySQL/TiDB connection URL, including username, password, host, port, and database |
 | `TELEGRAM_BOT_TOKEN` | Telegram bot token |
 | `TELEGRAM_CHAT_ID` | Destination Telegram chat ID |
 | `PORT` | HTTP health-check port; defaults to `3000` |
@@ -153,6 +149,25 @@ npm start
 ```
 
 The repository also includes `ecosystem.config.cjs` for running the compiled application with PM2.
+
+## Render deployment
+
+The application can be deployed as a Node.js web service on Render:
+
+1. Create a new Render web service from this repository.
+2. Set the build command to `npm install && npm run build`.
+3. Set the start command to `npm start`.
+4. Add every variable from `.env.example` to the Render environment settings.
+5. Ensure the database URL uses a TLS-enabled TiDB Cloud or MySQL endpoint.
+6. Keep the service reachable through its public health-check URL.
+
+The process binds to `PORT`, so Render can provide that value automatically.
+
+## Scheduled execution
+
+The application contains an internal cron schedule for 8:00 AM IST. For an external keepalive or trigger, configure cron-job.org to request the deployed `/run` endpoint at the desired interval.
+
+The `/run` and `/cron-run` routes trigger the same triage pipeline. They are intended for scheduled service calls and should be protected or restricted when deployed publicly.
 
 ## Security notes
 
